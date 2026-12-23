@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-Disallow: /elimina-account/
 Sitemap: https://unioapp.it/sitemap.xml

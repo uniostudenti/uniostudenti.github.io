@@ -1,53 +1,54 @@
 /* ==========================================================
    IMPOSTAZIONI DEL SITO: cambia solo qui.
-   Quando gli store sono pronti incolla i link tra le virgolette.
+   Quando gli store sono pronti incolla i link tra le virgolette:
+   i bottoni, i testi e la pagina /scarica/ cambiano da soli.
    ========================================================== */
 window.SITO = {
-  NOME: 'UNIO',
   APP_STORE: '',      // es. 'https://apps.apple.com/it/app/unio/id1234567890'
-  GOOGLE_PLAY: '',    // es. 'https://play.google.com/store/apps/details?id=it.unio.app'
+  GOOGLE_PLAY: '',    // es. 'https://play.google.com/store/apps/details?id=it.unioapp.unio'
   INSTAGRAM: 'https://www.instagram.com/unio_students/',
   TIKTOK: 'https://www.tiktok.com/@unio_students',
-  MAIL: 'unio.studenti@gmail.com',
-  IN_ARRIVO: 'In arrivo'   // scritta sui bottoni finché i link sono vuoti
+  MAIL: 'unio.studenti@gmail.com'
 };
 
 (function(){
-  var C = window.SITO;
+  var C = window.SITO, tutti = function(s, f){ [].forEach.call(document.querySelectorAll(s), f); };
   var ok = function(u){ return /^https:\/\//.test(u || ''); };
   var ua = navigator.userAgent || '';
   var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var android = /Android/i.test(ua);
+  var LINK = { ios: C.APP_STORE, android: C.GOOGLE_PLAY };
+  var uscita = ok(LINK.ios) || ok(LINK.android);
+  var mio = ios ? 'ios' : android ? 'android' : '';
 
-  // Bottoni degli store
-  document.querySelectorAll('[data-store]').forEach(function(a){
-    var u = a.dataset.store === 'ios' ? C.APP_STORE : C.GOOGLE_PLAY;
-    if (ok(u)) { a.href = u; a.rel = 'noopener'; }
-    else {
-      a.removeAttribute('href'); a.classList.add('soon'); a.setAttribute('aria-disabled', 'true');
-      var s = a.querySelector('small'); if (s) s.textContent = C.IN_ARRIVO;
-    }
-  });
-  // Su telefono metto prima lo store giusto
-  if (ios || android) document.querySelectorAll('.stores').forEach(function(box){
-    var first = box.querySelector('[data-store="' + (ios ? 'ios' : 'android') + '"]');
-    if (first) box.insertBefore(first, box.firstChild);
-  });
-  // Social e mail
-  document.querySelectorAll('[data-social="instagram"]').forEach(function(a){ a.href = C.INSTAGRAM; });
-  document.querySelectorAll('[data-social="tiktok"]').forEach(function(a){ a.href = C.TIKTOK; });
-  document.querySelectorAll('[data-mail]').forEach(function(a){ a.href = 'mailto:' + C.MAIL; if (!a.children.length) a.textContent = C.MAIL; });
-  document.querySelectorAll('[data-anno]').forEach(function(e){ e.textContent = new Date().getFullYear(); });
+  tutti('[data-social="instagram"]', function(a){ a.href = C.INSTAGRAM; });
+  tutti('[data-social="tiktok"]', function(a){ a.href = C.TIKTOK; });
+  tutti('[data-mail]', function(a){ a.href = 'mailto:' + C.MAIL; });
+  tutti('[data-anno]', function(e){ e.textContent = new Date().getFullYear(); });
 
-  // Pagina /scarica: porta subito allo store giusto
-  if (document.body.dataset.pagina === 'scarica') {
-    var to = ios ? C.APP_STORE : android ? C.GOOGLE_PLAY : '';
-    var hint = document.getElementById('hint');
-    if (ok(to)) { location.replace(to); }
-    else if (hint) {
-      hint.textContent = (C.APP_STORE || C.GOOGLE_PLAY) ? 'Scegli il tuo store.' : C.NOME + ' arriva presto sugli store. Seguici per sapere quando.';
+  // L'app è uscita (almeno su uno store): spariscono "seguici" e "quando esce", arrivano i bottoni.
+  if (uscita) {
+    var manca = mio && !ok(LINK[mio]);          // chi apre ha un telefono su cui l'app non c'è ancora
+    tutti('[data-stores]', function(box){
+      box.hidden = false;
+      [].forEach.call(box.querySelectorAll('[data-store]'), function(a){
+        var u = LINK[a.dataset.store];
+        if (ok(u)) { a.href = u; a.rel = 'noopener'; }
+        else { a.classList.add('presto'); a.querySelector('small').textContent = 'Presto su'; }
+        if (mio && a.dataset.store !== mio) a.hidden = true;
+      });
+    });
+    tutti('[data-segui]', function(a){ a.hidden = !manca; });
+    tutti('[data-stores]', function(b){ if (manca) b.hidden = true; });
+    tutti('[data-nota]', function(p){ p.textContent = manca ? 'Presto su ' + (ios ? 'App Store.' : 'Google Play.') : 'Gratis, per iPhone e Android.'; if (!manca && !(ok(LINK.ios) && ok(LINK.android))) p.textContent = 'Gratis.'; });
+    if (!manca) {
+      tutti('[data-pill]', function(a){ a.textContent = 'Scarica'; if (mio) a.href = LINK[mio]; });
+      tutti('[data-titolo]', function(h){ h.textContent = 'Scarica UNIO.'; });
+      tutti('[data-prima]', function(d){ d.remove(); });
     }
   }
+  // Pagina /scarica/: chi ha già lo store giusto ci va subito.
+  if (document.body.dataset.pagina === 'scarica' && mio && ok(LINK[mio])) location.replace(LINK[mio]);
 })();
 
 // QR delle locandine: unioapp.it/?da=iin -> +1 al conteggio di quella locandina.
