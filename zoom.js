@@ -11,7 +11,11 @@
   var B = [.44,.575,.71,.845], HW = .022, START = .27, END = .93;
   var DESK = [[.36,-.25,6],[.07,-.13,-10],[.10,-.255,10],[.38,.06,9],[.36,.34,-5],[.085,.335,7],[.38,.19,-8]];
   var MOB  = [[-.29,-.01,-8],[.33,.12,9],[.30,.29,7],[-.33,.255,-8],[.27,-.03,5],[-.25,.355,-5],[-.31,.145,6]];
-  var VW, VH, M, W, Z, zs, tick = false, k, tlH = [], fcW = [], fcH = [];
+  var VW, VH, M, W, Z, zs, tick = false, k, introOff = null, dotOn = null, chOn = null, tlMax = [], gwW = [];
+  var tls = chs.map(function(c){ return c.firstElementChild; }), tlR = chs.map(function(c){ return parseFloat(c.getAttribute('data-h')) / 393; });
+  var fcBy = [[],[],[],[],[]];
+  fcs.forEach(function(e){ var a = fcBy[+e.getAttribute('data-c')]; a.push({ el: e, n: a.length, R: e.getAttribute('data-s') === 'R', y: +e.getAttribute('data-y'), w: 0, h: 0 }); });
+  var shine = document.createElement('i'); gl.appendChild(shine);
   function clamp(x,a,b){ return x < a ? a : x > b ? b : x; }
   function sm(p,a,b){ var t = clamp((p - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
   function lerp(a,b,t){ return a + (b - a) * t; }
@@ -24,7 +28,11 @@
     Z = Math.min(1.5, (M ? .9 : 1.04) * VW / W);
     Z = Math.min(Z, (VH * (M ? .8 : .92)) / (W / .4613));
     zs = M ? (VH < 700 ? .5 : .62) : .86;
-    fcs.forEach(function(e, i){ fcW[i] = e.offsetWidth; fcH[i] = e.offsetHeight; });
+    // misure lette una volta sola, non a ogni fotogramma
+    fcBy.forEach(function(a){ a.forEach(function(c){ c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; if (VW < 1180) fade(c.el, 0); }); });
+    gwW = gws.map(function(g){ return g.offsetWidth; });
+    var vw = vp.clientWidth, vh = vp.clientHeight;
+    tlMax = tlR.map(function(r){ return Math.max(0, vw * r - vh); });
   }
   function pose(p){
     var a = sm(p, .10, .30), c = sm(p, .28, .34), pop = 0, i;
@@ -41,107 +49,104 @@
     s *= 1 - .4 * e; ty -= .05 * VH * e; rx += 14 * e;
     return { tx: tx, ty: ty, s: s, rx: rx, ry: ry, rz: rz, op: 1 - sm(p, .955, 1) };
   }
-  function frame(){
-    tick = false;
-    var r = pin.getBoundingClientRect(), span = r.height - VH;
-    var p = clamp(-r.top / span, 0, 1), i, w;
-    if (r.bottom < -100 || r.top > VH + 100) return;
-    var ph = pose(p);
-    rig.style.transform = 'translate3d(' + ph.tx.toFixed(1) + 'px,' + ph.ty.toFixed(1) + 'px,0) rotateX(' + ph.rx.toFixed(2) + 'deg) rotateY(' + ph.ry.toFixed(2) + 'deg) rotateZ(' + ph.rz.toFixed(2) + 'deg) scale(' + ph.s.toFixed(4) + ')';
-    rig.style.opacity = ph.op.toFixed(3);
+  // Scrive uno stile solo se è cambiato: il browser non ricalcola nulla per i pezzi fermi.
+  function css(el, k, v){ var c = el.__c || (el.__c = {}); if (c[k] !== v) { c[k] = v; el.style[k] = v; } }
+  // Opacità: quello che non si vede viene spento del tutto, così la scheda grafica non lo disegna.
+  function fade(el, o){ var on = o > .001; css(el, 'visibility', on ? '' : 'hidden'); if (on) css(el, 'opacity', o >= 1 ? '1' : o.toFixed(3)); return on; }
+  function t3(x, y){ return 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; }
+  function draw(p){
+    var i, w, ph = pose(p);
+    css(rig, 'transform', 'translate3d(' + ph.tx.toFixed(1) + 'px,' + ph.ty.toFixed(1) + 'px,0) rotateX(' + ph.rx.toFixed(2) + 'deg) rotateY(' + ph.ry.toFixed(2) + 'deg) rotateZ(' + ph.rz.toFixed(2) + 'deg) scale(' + ph.s.toFixed(4) + ')');
+    css(rig, 'opacity', ph.op.toFixed(3));
     var H0 = W / .4613, H = H0 * ph.s, top = ph.ty - H / 2;
-    // luce che scorre sul vetro e ombra a terra
-    gl.style.setProperty('--gl', (50 + ph.ry * 3.2 + Math.sin(p * 18) * 14 + (p * 140) % 100 - 50 * 0).toFixed(1) + '%');
-    var fl = (1 - sm(p, .30, .40)) * .0 + (sm(p, .0, .1) * (1 - sm(p, .12, .3)));
-    floor.style.opacity = fl.toFixed(3);
-    floor.style.transform = 'translate3d(' + ph.tx.toFixed(0) + 'px,' + (ph.ty + H0 * ph.s * .5 + 14).toFixed(0) + 'px,0) scaleX(' + (W * ph.s / 300).toFixed(2) + ')';
+    // luce che scorre sul vetro (rientra solo quando è fuori dal telefono) e ombra a terra
+    var lx = 50 + ph.ry * 3.2 + Math.sin(p * 18) * 14 + p * 140;
+    lx = ((lx + 45) % 190 + 190) % 190 - 45;
+    css(shine, 'transform', 'translate3d(' + (lx / 100 * W).toFixed(1) + 'px,0,0) rotate(22deg)');
+    if (fade(floor, sm(p, .0, .1) * (1 - sm(p, .12, .3)))) css(floor, 'transform', t3(ph.tx, ph.ty + H * .5 + 14) + ' scaleX(' + (W * ph.s / 300).toFixed(2) + ')');
     // pezzi che cadono
     var pulse = 0, set = M ? MOB : DESK;
     pcs.forEach(function(el, j){
       var a = .01 + .022 * j, t = clamp((p - a) / .09, 0, 1), sp = set[j];
+      if (!fade(el, t < .78 ? 1 : (1 - t) / .22)) return;
       var sx = sp[0] * VW, sy = sp[1] * VH + (M ? .1 * VH : 0);
       var te = t * t * (1.6 - .6 * t);
       var tx = lerp(sx, ph.tx, te) + Math.sin(t * 7 + j) * VW * .012 * (1 - t);
-      var ty2 = lerp(sy, top + H * .12, te);
-      var sc = lerp(1, .3, te), rot = lerp(sp[2], 0, te);
-      var op = t < .78 ? 1 : (1 - t) / .22;
-      if (t >= 1) el.style.visibility = 'hidden';
-      else { el.style.visibility = ''; el.style.opacity = op.toFixed(3); el.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty2.toFixed(1) + 'px,0) rotate(' + rot.toFixed(1) + 'deg) scale(' + sc.toFixed(3) + ')'; }
-      if (t > .7 && t < 1) pulse = Math.max(pulse, Math.sin((t - .7) / .3 * Math.PI));
+      css(el, 'transform', t3(tx, lerp(sy, top + H * .12, te)) + ' rotate(' + lerp(sp[2], 0, te).toFixed(2) + 'deg) scale(' + lerp(1, .3, te).toFixed(3) + ')');
+      if (t > .7) pulse = Math.max(pulse, Math.sin((t - .7) / .3 * Math.PI));
     });
-    dim.style.opacity = (.22 * (1 - sm(p, .02, .22))).toFixed(3);
-    glow.style.opacity = (Math.min(1, pulse * .9) * (1 - sm(p, .2, .3))).toFixed(3);
-    glow.style.transform = 'translate3d(' + ph.tx.toFixed(0) + 'px,' + (ph.ty - H * .3).toFixed(0) + 'px,0) scale(' + (.6 + pulse * .5).toFixed(2) + ')';
+    fade(dim, .22 * (1 - sm(p, .02, .22)));
+    if (fade(glow, Math.min(1, pulse * .9) * (1 - sm(p, .2, .3)))) css(glow, 'transform', t3(ph.tx, ph.ty - H * .3) + ' scale(' + (.6 + pulse * .5).toFixed(2) + ')');
     // intro
-    var io = 1 - sm(p, .03, .12);
-    intro.style.opacity = (io * io).toFixed(3);
-    intro.classList.toggle('off', io < .6);
-    intro.style.transform = (M ? '' : 'translateY(-50%) ') + 'translate3d(0,' + (-(1 - io) * 24).toFixed(0) + 'px,0)';
-    hint.style.opacity = (1 - sm(p, 0, .03)).toFixed(3);
+    var io = 1 - sm(p, .03, .12), off = io < .6;
+    if (off !== introOff) { introOff = off; intro.classList.toggle('off', off); }
+    if (fade(intro, io * io)) css(intro, 'transform', (M ? '' : 'translateY(-50%) ') + t3(0, -(1 - io) * 24));
+    fade(hint, 1 - sm(p, 0, .03));
     // capitoli
     var ch = 0;
     for (k = 0; k < 4; k++) if (p >= B[k]) ch = k + 1;
-    var fadeOut = 1 - sm(p, END - .005, END + .03);
-    var vpH = vp.clientHeight, vpW = vp.clientWidth;
+    var fadeOut = 1 - sm(p, END - .005, END + .03), dot = p >= START && p < .95 ? ch : -1;
+    if (dot !== dotOn) { dotOn = dot; dots.forEach(function(d, n){ d.classList.toggle('on', n === dot); }); }
     for (i = 0; i < 5; i++) {
       var hi = i === 0 ? sm(p, START, START + .05) : step(B[i - 1], p);
       var lo = i < 4 ? step(B[i], p) : 0;
       w = Math.max(0, hi - lo);
       var wc = w * fadeOut;
-      var cap = caps[i];
-      cap.style.opacity = wc.toFixed(3);
-      cap.style.visibility = wc <= .001 ? 'hidden' : '';
       var dirn = (i > 0 && p < B[i - 1] + HW) ? 24 : -24;
-      cap.style.transform = (M ? '' : 'translateY(-50%) ') + 'translate3d(0,' + ((1 - w) * dirn).toFixed(0) + 'px,0)';
-      var g = gws[i + 1];
-      g.style.opacity = (wc * .1).toFixed(3);
-      g.style.transform = 'translate3d(' + (((.5 - (p - START) / (END - START)) * VW * .5) - g.offsetWidth / 2).toFixed(0) + 'px,0,0)';
-      dots[i].classList.toggle('on', i === ch && p >= START && p < .95);
-      // schermate (cumulative) e sfondi
+      if (fade(caps[i], wc)) css(caps[i], 'transform', (M ? '' : 'translateY(-50%) ') + t3(0, (1 - w) * dirn));
+      if (fade(gws[i + 1], wc * .1)) css(gws[i + 1], 'transform', t3((.5 - (p - START) / (END - START)) * VW * .5 - gwW[i + 1] / 2, 0));
+      // schermate (cumulative) e sfondi: si accende poco prima (così è già pronta) e si spegne quando la successiva la copre
       var cum = i === 0 ? 1 : step(B[i - 1], p), el = chs[i];
-      el.style.opacity = cum.toFixed(3);
-      el.style.transform = i === 0 ? '' : 'scale(' + (1 + .05 * (1 - cum)).toFixed(4) + ')';
-      bgs[i].style.opacity = (i === 0 ? 1 : cum).toFixed(3);
-      // la pagina scorre dentro il telefono
-      var l0 = i === 0 ? START + .04 : B[i - 1] + HW * .6, l1 = i < 4 ? B[i] - HW * .6 : END - .01;
-      var f = clamp((p - l0) / (l1 - l0), 0, 1); f = f * f * (3 - 2 * f) * .35 + f * .65;
-      var imgH = vpW * (parseFloat(el.getAttribute('data-h')) / 393), mx = Math.max(0, 1 - vpH / imgH);
-      el.firstElementChild.style.transform = 'translate3d(0,' + (-f * mx * 100).toFixed(3) + '%,0)';
+      var o = lo >= 1 ? 0 : Math.max(cum, i > 0 && p > B[i - 1] - HW - .05 ? .002 : 0);
+      if (fade(bgs[i], o), fade(el, o)) {
+        if (i) css(el, 'transform', 'scale(' + (1 + .05 * (1 - cum)).toFixed(4) + ')');
+        // la pagina scorre dentro il telefono
+        var l0 = i === 0 ? START + .04 : B[i - 1] + HW * .6, l1 = i < 4 ? B[i] - HW * .6 : END - .01;
+        var f = clamp((p - l0) / (l1 - l0), 0, 1); f = f * f * (3 - 2 * f) * .35 + f * .65;
+        css(tls[i], 'transform', 'translate3d(0,' + (-f * tlMax[i]).toFixed(2) + 'px,0)');
+      }
       // funzioni che compaiono
-      var kk = 0;
-      fcs.forEach(function(c, n){
-        if (+c.getAttribute('data-c') !== i) return;
-        if (VW < 1180) { c.style.opacity = 0; return; }
-        var th = .05 + kk * .3, fo = sm(f, th, th + .1) * wc; kk++;
-        c.style.opacity = fo.toFixed(3);
-        if (fo <= 0) return;
-        var side = c.getAttribute('data-s'), yf = +c.getAttribute('data-y'), cx = VW / 2 + ph.tx, pw = W * ph.s;
-        var x = side === 'R' ? cx + pw / 2 - 26 : cx - pw / 2 - fcW[n] + 26;
-        var y = VH / 2 + ph.ty + yf * H - fcH[n] / 2;
-        var sh = (1 - fo) * 22 * (side === 'R' ? 1 : -1);
-        c.style.transform = 'translate3d(' + (x + sh).toFixed(0) + 'px,' + y.toFixed(0) + 'px,0) scale(' + (.9 + .1 * fo).toFixed(3) + ')';
+      if (VW < 1180) continue;
+      fcBy[i].forEach(function(c){
+        var th = .05 + c.n * .3, fo = sm(f || 0, th, th + .1) * wc;
+        if (!fade(c.el, fo)) return;
+        var cx = VW / 2 + ph.tx, pw = W * ph.s;
+        var x = c.R ? cx + pw / 2 - 26 : cx - pw / 2 - c.w + 26;
+        css(c.el, 'transform', t3(x + (1 - fo) * 22 * (c.R ? 1 : -1), VH / 2 + ph.ty + c.y * H - c.h / 2) + ' scale(' + (.9 + .1 * fo).toFixed(3) + ')');
       });
     }
-    var g0 = gws[0], gi = 1 - sm(p, .18, .28);
-    g0.style.opacity = (gi * .1).toFixed(3);
-    g0.style.transform = 'translate3d(' + (-g0.offsetWidth / 2 + (M ? 0 : -.14 * VW) - p * VW * .3).toFixed(0) + 'px,0,0)';
-    bgbox.style.opacity = (1 - sm(p, .93, 1)).toFixed(3);
-    inn.setAttribute('data-ch', ch);
+    if (fade(gws[0], (1 - sm(p, .18, .28)) * .1)) css(gws[0], 'transform', t3(-gwW[0] / 2 + (M ? 0 : -.14 * VW) - p * VW * .3, 0));
+    fade(bgbox, 1 - sm(p, .93, 1));
+    if (ch !== chOn) { chOn = ch; inn.setAttribute('data-ch', ch); }
     // vapore
     st.forEach(function(el, j){
       var q = clamp((p - .9 - j * .004) / .09, 0, 1);
-      el.style.opacity = (Math.sin(q * Math.PI) * .5).toFixed(3);
-      el.style.transform = 'translate3d(' + (ph.tx + Math.sin(q * 5 + j * 1.7) * VW * .05 + (j - 4) * VW * (M ? .035 : .018)).toFixed(0) + 'px,' + (top + H * .1 - q * VH * .6).toFixed(0) + 'px,0) scale(' + (.7 + q * 1.5 + (j % 3) * .2).toFixed(2) + ')';
+      if (fade(el, Math.sin(q * Math.PI) * .5)) css(el, 'transform', t3(ph.tx + Math.sin(q * 5 + j * 1.7) * VW * .05 + (j - 4) * VW * (M ? .035 : .018), top + H * .1 - q * VH * .6) + ' scale(' + (.7 + q * 1.5 + (j % 3) * .2).toFixed(2) + ')');
     });
-    if (M) dotbox.style.opacity = (p >= START && p < .95) ? 1 : 0;
+    if (M) css(dotbox, 'opacity', dot >= 0 ? '1' : '0');
   }
-  function req(){ if (!tick) { tick = true; requestAnimationFrame(frame); } }
+  // L'animazione insegue lo scorrimento con un filo di inerzia: gli scatti della rotella diventano un movimento continuo.
+  var TAU = matchMedia('(pointer:fine)').matches ? 110 : 45, P = -1, last = 0;
+  function loop(now){
+    tick = false;
+    var r = pin.getBoundingClientRect(), span = r.height - VH, T = clamp(-r.top / span, 0, 1);
+    if (r.bottom < -100 || r.top > VH + 100) { P = T; last = 0; return; }
+    var dt = last ? Math.min(64, now - last) : 16;
+    if (P < 0 || Math.abs(T - P) * span < .4) P = T; else P += (T - P) * (1 - Math.exp(-dt / TAU));
+    draw(P);
+    if (P !== T) { last = now; req(); } else last = 0;
+  }
+  function req(){ if (!tick) { tick = true; requestAnimationFrame(loop); } }
   window.__unioReq = req;
   if (!location.hash) scrollTo(0, 0);
-  measure(); frame();
+  measure(); loop(0);
   addEventListener('scroll', req, { passive: true });
   addEventListener('resize', function(){ measure(); req(); });
   addEventListener('orientationchange', function(){ setTimeout(function(){ measure(); req(); }, 200); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ measure(); req(); });
-  addEventListener('load', function(){ measure(); req(); });
+  addEventListener('load', function(){
+    measure(); req();
+    // le pagine lunghe vengono preparate subito, una alla volta, così non si inceppa quando compaiono
+    (function next(n){ if (tls[n] && tls[n].decode) { var go = function(){ next(n + 1); }; tls[n].decode().then(go, go); } })(0);
+  });
 })();

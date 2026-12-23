@@ -10,7 +10,7 @@ body.v2{background:var(--cream);color:var(--ink);overflow-x:hidden;--bg:#f4ecdc;
 
 /* ——— Barra a pillola ——— */
 .nav2{position:fixed;top:12px;left:0;right:0;z-index:60;pointer-events:none}
-.nav2 .bar{pointer-events:auto;margin:0 auto;max-width:1120px;width:calc(100% - 24px);height:54px;border-radius:999px;display:flex;align-items:center;gap:14px;padding:0 8px 0 16px;background:rgba(246,240,226,.94);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);box-shadow:0 6px 30px rgba(8,22,79,.16)}
+.nav2 .bar{pointer-events:auto;margin:0 auto;max-width:1120px;width:calc(100% - 24px);height:54px;border-radius:999px;display:flex;align-items:center;gap:14px;padding:0 8px 0 16px;background:rgba(246,240,226,.97);box-shadow:0 6px 30px rgba(8,22,79,.16)}
 .nav2 .brand{font-size:19px}.nav2 .brand img{width:30px;height:30px;border-radius:8px}
 .nav2 nav{margin-left:auto;display:flex;align-items:center;gap:20px}
 .nav2 nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14.5px}

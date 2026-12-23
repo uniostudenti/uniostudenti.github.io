@@ -28,7 +28,8 @@ html.mv-on .band{transform:rotate(var(--rot,-2deg)) skewX(calc(var(--sk,0)*-7deg
 
 /* chiusura: pezzi fluttuanti e icona */
 .mv-fl{position:absolute;pointer-events:none;z-index:1;will-change:transform}
-.mv-fl img{display:block;width:100%;height:auto;border-radius:6%;filter:drop-shadow(0 18px 28px rgba(3,8,40,.4));animation:bob 5.4s ease-in-out infinite}
+.mv-fl img{display:block;width:100%;height:auto;border-radius:6%;box-shadow:0 18px 50px rgba(3,8,40,.4);animation:bob2 5.4s ease-in-out infinite}
+@keyframes bob2{50%{transform:translate3d(0,-1.2vmin,0)}}
 .mv-fl.a{left:5%;top:14%;width:clamp(120px,17vw,250px)}
 .mv-fl.b{right:5%;top:20%;width:clamp(120px,17vw,250px)}
 .mv-fl.c{left:9%;bottom:12%;width:clamp(110px,15vw,220px)}

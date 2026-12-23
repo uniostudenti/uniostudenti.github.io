@@ -17,12 +17,10 @@
   els.forEach(function(e){ po.observe(e); });
   var tick = false;
   function upd(){
-    tick = false; var h = window.innerHeight;
-    for (var i = 0; i < vis.length; i++) {
-      var r = vis[i].getBoundingClientRect();
-      var p = ((r.top + r.height / 2) - h / 2) / (h / 2 + r.height / 2);
-      vis[i].style.setProperty('--p', Math.max(-1, Math.min(1, p)).toFixed(3));
-    }
+    tick = false; if (!vis.length) return; var h = window.innerHeight;
+    // prima leggo tutte le posizioni, poi scrivo
+    vis.map(function(e){ var r = e.getBoundingClientRect(); return ((r.top + r.height / 2) - h / 2) / (h / 2 + r.height / 2); })
+      .forEach(function(p, i){ vis[i].style.setProperty('--p', Math.max(-1, Math.min(1, p)).toFixed(3)); });
   }
   addEventListener('scroll', function(){ if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
   addEventListener('resize', upd);

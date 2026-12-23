@@ -64,23 +64,27 @@
   // —— stato condiviso: puntatore e velocità (letti da zoom.js)
   var mv = window.__mv = { x: 0, y: 0, v: 0 }, tx = 0, ty = 0;
   var lastY = scrollY, vel = 0, running = false, bands = document.querySelector('.bandwrap'), anims = null, tilt = null;
-  var VH = innerHeight, bandOn = false;
-  addEventListener('resize', function(){ VH = innerHeight; });
+  var VH = innerHeight, bandOn = false, maxY = 1, bandNear = false, ctaNear = false;
+  // misure lette solo quando la pagina cambia altezza, non a ogni fotogramma
+  function size(){ VH = innerHeight; maxY = Math.max(1, root.scrollHeight - VH); }
+  size(); addEventListener('resize', size); addEventListener('load', size);
+  if (window.ResizeObserver) new ResizeObserver(size).observe(document.body);
+  var no = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.target === bands) bandNear = e.isIntersecting; else ctaNear = e.isIntersecting; }); kick(); }, { rootMargin: '100px 0px' });
+  if (bands) no.observe(bands); if (cta) no.observe(cta);
   if (fine) addEventListener('pointermove', function(e){ tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; kick(); }, { passive: true });
   addEventListener('scroll', kick, { passive: true });
   function kick(){ if (!running) { running = true; requestAnimationFrame(loop); } }
 
   function loop(){
-    var y = scrollY, dv = y - lastY; lastY = y;
+    var y = scrollY, dv = y - lastY, c = ctaNear ? cta.getBoundingClientRect() : null; lastY = y;
     vel += (clamp(dv / 60, -1, 1) - vel) * .12;
     mv.x += (tx - mv.x) * .08; mv.y += (ty - mv.y) * .08; mv.v = vel;
-    bar.style.transform = 'scaleX(' + clamp(y / Math.max(1, document.documentElement.scrollHeight - innerHeight), 0, 1).toFixed(4) + ')';
+    bar.style.transform = 'scaleX(' + clamp(y / maxY, 0, 1).toFixed(4) + ')';
     if (window.__unioReq) window.__unioReq();
     if (orb) orb.style.transform = 'translate3d(' + (mv.x * 140).toFixed(1) + 'px,' + (mv.y * 100).toFixed(1) + 'px,0)';
     // fasce
     if (bands) {
-      var r = bands.getBoundingClientRect(), vis = r.bottom > -50 && r.top < VH + 50;
-      if (vis) {
+      if (bandNear) {
         bands.style.setProperty('--sk', vel.toFixed(3)); bandOn = true;
         if (!anims) anims = $$('.band .tr', bands).map(function(t){ return t.getAnimations()[0]; }).filter(Boolean);
         var rate = 1 + Math.abs(vel) * 5;
@@ -89,8 +93,7 @@
     }
     // chiusura
     if (cta) {
-      var c = cta.getBoundingClientRect();
-      if (c.bottom > -100 && c.top < VH + 100) {
+      if (ctaNear) {
         var p = clamp(((c.top + c.height / 2) - VH / 2) / (VH / 2 + c.height / 2), -1, 1);
         fls.forEach(function(f){ f.el.style.transform = 'translate3d(0,' + (p * f.k).toFixed(1) + 'px,0) rotate(' + (f.r + p * 6).toFixed(1) + 'deg)'; });
         var ic = cta.querySelector('.ic'); if (ic) { ic.style.setProperty('--ix', (-mv.y * 22).toFixed(1) + 'deg'); ic.style.setProperty('--iy', (mv.x * 30).toFixed(1) + 'deg'); }
