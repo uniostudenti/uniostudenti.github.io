@@ -46,7 +46,7 @@
 
   function measure(){
     VW = root.clientWidth; VH = scena.clientHeight; LH = dentro.clientHeight;
-    M = (VW <= 900 && !(VH < 520 && VW > VH)) || VH > VW * 1.1;
+    M = window.stretto.matches;                // la regola è nell'intestazione della pagina
     root.classList.toggle('pm', M);
     SW = M ? VW : Math.min(VW, 1440);          // sugli schermi larghissimi la scena resta raccolta
     W = rig.offsetWidth; H = W * 852 / 393;
@@ -114,6 +114,10 @@
   }
   function req(){ if (!tick) { tick = true; requestAnimationFrame(loop); } }
   measure(); loop(0);
+  // le parole si vedono subito; telefono e riquadri entrano quando le loro immagini sono pronte, o comunque dopo poco
+  function entra(){ root.classList.add('via'); }
+  Promise.all($('.ch:first-child img,.nv,.pc img[src]').map(function(i){ return i.decode ? i.decode().catch(function(){}) : 0; })).then(entra);
+  setTimeout(entra, 1200);
   addEventListener('scroll', req, { passive: true });
   addEventListener('resize', function(){
     var w = VW, h = VH, l = LH; measure();

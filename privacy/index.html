@@ -9,11 +9,11 @@
 <link rel="canonical" href="https://unioapp.it/privacy/">
 <link rel="icon" type="image/png" href="../img/favicon.png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
-<link rel="stylesheet" href="../sito.css?v=4">
+<link rel="stylesheet" href="../sito.css?v=8">
 </head>
 <body data-pagina="privacy">
 <header class="top"><div class="wrap">
- <a class="brand" href="../"><img src="../img/icona-96.png" alt="" width="30" height="30">UNIO</a>
+ <a class="brand" data-casa href="../"><img src="../img/icona-96.png" alt="" width="30" height="30">UNIO</a>
  <nav aria-label="Menu"><a aria-current="page" href="../privacy/">Privacy</a><a href="../termini/">Termini</a></nav>
 </div></header>
 <main class="doc">
@@ -41,14 +41,15 @@
     <h3>Quello che pubblichi senza il tuo nome</h3>
     <p>Gli altri studenti non vedono chi scrive, ma UNIO conserva l’autore. Lo guardano solo i moderatori, per contenuti illeciti, che riguardano minori o che violano la privacy di altri.</p>
     <ul>
-     <li><strong>Spotted</strong>: i post della bacheca, mostrati per 30 giorni.</li>
+     <li><strong>Spotted</strong>: i post della bacheca, mostrati per 30 giorni, e le risposte ai post.</li>
      <li><strong>Bacheche del corso e degli esami</strong>: avvisi, domande, risposte e consigli. Li legge solo chi ha scelto lo stesso corso.</li>
      <li><strong>Recensioni di locali ed esami</strong>: voto e testo.</li>
+     <li><strong>Mi piace, “utile” e conferme</strong>: gli altri vedono solo quanti sono.</li>
      <li><strong>Posti in biblioteca</strong>: quanto è piena, se lo segnali. Si cancella dopo 2 giorni.</li>
     </ul>
     <h3>Quello che vedono solo le persone coinvolte</h3>
     <ul>
-     <li><strong>Messaggi</strong> con un altro studente (annunci, passaggi, oggetti smarriti): li vedete solo voi due, e i moderatori se un messaggio viene segnalato.</li>
+     <li><strong>Messaggi</strong> con un altro studente (annunci, passaggi, oggetti smarriti): li vedete solo voi due. Un moderatore ne legge uno solo se lo segnalate.</li>
      <li><strong>Offerte e acquisti</strong>: quanto offri, la risposta e l’elenco di quello che hai comprato o venduto.</li>
      <li><strong>Come vuoi essere pagato</strong>: solo se li aggiungi, il tuo nome PayPal.me o il tuo link Satispay. Li vede solo chi compra da te, dopo che accetti la sua offerta. Il pagamento avviene fuori da UNIO: noi non lo vediamo.</li>
      <li><strong>Spese condivise</strong>: gruppo, nomi dei partecipanti (anche di chi non usa UNIO: inserisci solo persone che lo sanno), spese, quote e rimborsi.</li>
@@ -70,21 +71,25 @@
     <h2>Dati che restano solo sul telefono</h2><p>Libretto, orario, appelli, preferiti, mense e fermate salvate, foto, presentazione e interessi del profilo, impostazioni (e le spese se non hai un profilo UNIO). Il titolare non li riceve. Una copia può finire nel backup del telefono. I promemoria delle lezioni nascono e restano sul telefono.</p>
     <h2>Perché e su quale base</h2><ul><li>creare l’account, pubblicare annunci, scrivere e ricevere messaggi: servizio che chiedi (art. 6, par. 1, lett. b);</li><li>verificare che sei studente UniPi, prevenire truffe e spam, gestire segnalazioni e moderazione, fare le copie di sicurezza: legittimo interesse a un servizio sicuro (lett. f);</li><li>rispondere alle autorità e conservare quanto la legge richiede: obbligo di legge (lett. c);</li><li>inviarti le notifiche push: il tuo consenso (lett. a), che puoi togliere quando vuoi da Impostazioni → Notifiche sul telefono o dalle impostazioni del telefono.</li></ul>
     <p>Non ti chiediamo e non vogliamo dati su salute, religione, orientamento sessuale, origine o opinioni: non scriverli nei campi liberi (presentazione, note, post). Posizione e notifiche solo se dai il permesso, che puoi togliere quando vuoi. Nessuna pubblicità mirata, nessuna profilazione, nessuno strumento di statistica o di controllo errori di terzi: i conteggi e gli errori restano su Supabase, nell’Unione Europea. UNIO non vende i tuoi dati.</p>
-    <h2>Cosa vedono i moderatori</h2><p>I contenuti pubblicati e le segnalazioni, con la copia del contenuto. Per controllare una segnalazione possono aprire anche gruppi, Coinquilini, Passaggi e risposte alle richieste; delle chat private vedono solo il messaggio segnalato. Se sospendono un account, UNIO conserva il motivo e la durata. Ogni consultazione serve alla moderazione e non ad altro.</p>
-    <h2>Chi tratta i dati per UNIO</h2><ul><li><strong>Supabase</strong> (database, accesso e file): server nell’Unione Europea (Irlanda). Supabase è una società con sede negli Stati Uniti e può accedere ai dati per assistenza tecnica, con le garanzie previste dal GDPR (clausole contrattuali standard).</li><li><strong>GitHub</strong> (Stati Uniti, gruppo Microsoft): conserva in un archivio privato la copia di sicurezza che facciamo ogni notte.</li><li><strong>Brevo</strong> (Francia): invia la mail con il codice di accesso. Riceve solo il tuo indirizzo e il codice.</li><li><strong>Apple</strong> (notifiche APNs) e <strong>Google</strong> (Firebase Cloud Messaging): recapitano le notifiche al telefono. Ricevono il codice del telefono e il breve testo della notifica (per esempio “Hai un nuovo messaggio”), mai il contenuto dei tuoi messaggi. Possono trattare i dati anche fuori dall’Unione Europea.</li></ul>
+    <h2>Cosa vedono i moderatori</h2><p>I contenuti pubblicati, chi fa parte dei gruppi e le segnalazioni, con la copia di quello che è stato segnalato. Dei messaggi privati (chat, gruppi, coinquilini, risposte alle richieste) vedono solo quelli segnalati da uno studente. Se sospendono un account, UNIO conserva il motivo e la durata. Ogni consultazione serve alla moderazione e non ad altro.</p>
+    <h2>Il controllo automatico</h2><p>Il server cerca alcune parole nei testi che scrivi. Minacce, insulti discriminatori e vendita di droga o armi non partono, nemmeno nei messaggi. Possibili truffe, altri insulti e vendita di esami o abbonamenti nominativi, nei testi pubblici, partono ma li controlla un moderatore. Solo una persona può sospendere un account.</p>
+    <h2>Chi tratta i dati per UNIO</h2><ul><li><strong>Supabase</strong> (database, accesso e file): server nell’Unione Europea (Irlanda). Supabase è una società con sede negli Stati Uniti e può accedere ai dati per assistenza tecnica, con le garanzie previste dal GDPR (clausole contrattuali standard).</li><li><strong>GitHub</strong> (Stati Uniti, gruppo Microsoft): conserva in un archivio privato la copia di sicurezza che facciamo ogni notte. Ospita anche i dati pubblici che l’app legge, come orari dei bus, notizie, eventi e appelli: per consegnarli vede l’indirizzo IP del telefono, come succede con il sito.</li><li><strong>Brevo</strong> (Francia): invia la mail con il codice di accesso. Riceve solo il tuo indirizzo e il codice.</li><li><strong>Apple</strong> (notifiche APNs) e <strong>Google</strong> (Firebase Cloud Messaging): recapitano le notifiche al telefono. Ricevono il codice del telefono e il breve testo della notifica (per esempio “Hai un nuovo messaggio”), mai il contenuto dei tuoi messaggi. Possono trattare i dati anche fuori dall’Unione Europea.</li><li><strong>Cloudflare</strong> (Stati Uniti): solo se qualcuno ci riempie di richieste finte e accendiamo il controllo anti-robot. In quel caso, quando chiedi il codice di accesso, riceve l’indirizzo IP e dati tecnici del telefono, secondo la sua <a href="https://www.cloudflare.com/it-it/turnstile-privacy-policy" target="_blank" rel="noopener">informativa</a>.</li></ul>
     <h2>Servizi esterni</h2><p>Quando l’app scarica contenuti, il fornitore riceve il tuo indirizzo IP e dati tecnici, e applica la propria informativa:</p>
-    <ul><li>mappe ed elenco dei locali: OpenFreeMap, OpenStreetMap e i server Overpass;</li><li>immagini: Wikimedia e i siti di giornali, eventi e locali;</li><li>treni e autobus: RFI, Trenitalia (ViaggiaTreno) e Regione Toscana;</li><li>meteo, se lo accendi: Open-Meteo;</li><li>menu delle mense: DSU Toscana;</li><li>libretto e appelli: Università di Pisa. La password la scrivi sul sito dell’Ateneo: UNIO non la legge e importa solo le tabelle degli esami;</li><li>i collegamenti aprono siti di altri.</li></ul>
+    <ul><li>mappe ed elenco dei locali: OpenFreeMap, OpenStreetMap e i server Overpass;</li><li>notizie e immagini: Comune di Pisa, Wikimedia e i siti di giornali, eventi, locali e negozi;</li><li>treni, autobus e bici: RFI, Trenitalia (ViaggiaTreno), Regione Toscana e CityBikes;</li><li>meteo, se lo accendi: Open-Meteo;</li><li>menu delle mense: DSU Toscana;</li><li>orario, aule, biblioteche, libretto e appelli: Università di Pisa e Cineca, che gestisce i suoi servizi. La password la scrivi sul sito dell’Ateneo: UNIO non la legge e importa solo le tabelle degli esami;</li><li>i collegamenti aprono siti di altri.</li></ul>
     <p>Alcuni di questi fornitori possono trattare i dati fuori dall’Unione Europea.</p>
     <h2>Per quanto tempo</h2>
     <ul>
-     <li><strong>Account, profilo e messaggi</strong>: finché non elimini l’account (Impostazioni → Account → Elimina account), poi vengono cancellati. Nei gruppi di spese resta agli altri il nome che avevi lì, scollegato dal tuo account; a chi ha comprato da te restano titolo e prezzo, senza il tuo nome.</li>
+     <li><strong>Account, profilo e messaggi</strong>: finché non elimini l’account (Impostazioni → Account → Elimina account), poi vengono cancellati. Nei gruppi di spese resta agli altri il nome che avevi lì, scollegato dal tuo account, finché qualcuno usa il gruppo; a chi ha comprato da te restano titolo e prezzo, senza il tuo nome.</li>
+     <li><strong>Registrazione lasciata a metà</strong>: la mail si cancella dopo 7 giorni.</li>
      <li><strong>Annunci</strong>: si cancellano 30 giorni dopo la scadenza, o prima se li elimini tu. Foto e PDF rimasti senza annuncio si tolgono da soli entro pochi giorni.</li>
      <li><strong>Coinquilini, gruppi e oggetti smarriti</strong>: si cancellano 30 giorni dopo la scadenza (o dopo che l’oggetto è stato ritrovato), o prima se li elimini tu.</li>
-     <li><strong>Passaggi, richieste, Spotted, bacheche e recensioni</strong>: finché non li elimini tu o elimini l’account, anche quando gli altri non li vedono più (i passaggi dopo il viaggio, gli avvisi del corso dopo 14 giorni).</li>
+     <li><strong>Spotted e avvisi del corso</strong>: i post e le loro risposte si cancellano dopo 60 giorni, gli avvisi 30 giorni dopo la scadenza (durano 14 giorni), o prima se li elimini tu. Restano di più solo se c’è una segnalazione ancora da decidere.</li>
+     <li><strong>Passaggi, richieste, bacheche degli esami e recensioni</strong>: finché non li elimini tu o elimini l’account, anche quando gli altri non li vedono più (i passaggi dopo il viaggio).</li>
      <li><strong>Copie di sicurezza</strong> (testi, id e mail dell’account, mai foto e PDF): 30 giorni, poi si cancellano da sole. Per questo un dato eliminato può restare lì fino a 30 giorni.</li>
      <li><strong>Segnalazioni</strong>: fino a 12 mesi dalla decisione.</li>
+     <li><strong>Richieste dei locali</strong>: finché servono per la convenzione, o finché ci chiedi di toglierle.</li>
      <li><strong>Account eliminato mentre è sospeso</strong>: un codice ricavato dalla tua mail, solo fino alla fine della sospensione, per non aggirarla con un account nuovo.</li>
-     <li><strong>Dati tecnici</strong>: IP e tipo di telefono finché resti collegato; registri del server pochi giorni; errori dell’app 30 giorni; conteggi anonimi 13 mesi; coda delle notifiche 60 giorni.</li>
+     <li><strong>Dati tecnici</strong>: IP e tipo di telefono finché resti collegato; contatori contro lo spam e registri del server pochi giorni; errori dell’app 30 giorni; conteggi anonimi 13 mesi; coda delle notifiche 60 giorni.</li>
      <li><strong>Dati sul telefono</strong>: finché non li cancelli o elimini l’app.</li>
     </ul>
     <h2>I tuoi diritti</h2><p>Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità e opporti (artt. 15-22 GDPR). Puoi scaricare subito i tuoi dati da Impostazioni → Account → Scarica i miei dati, ed eliminare l’account da lì. Per tutto il resto scrivi a <a href="mailto:unio.studenti@gmail.com">unio.studenti@gmail.com</a>: rispondiamo entro 30 giorni. Puoi presentare reclamo al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
@@ -93,9 +98,9 @@
  </div>
 </main>
 <footer><div class="wrap">
- <nav class="links" aria-label="Link utili"><a href="../">Home</a><a href="../privacy/">Privacy</a><a href="../termini/">Termini</a><a href="../elimina-account/">Elimina account</a><a data-mail href="mailto:unio.studenti@gmail.com">Scrivici</a></nav>
+ <nav class="links" aria-label="Link utili"><a data-casa href="../">Home</a><a href="../privacy/">Privacy</a><a href="../termini/">Termini</a><a href="../elimina-account/">Elimina account</a><a data-mail href="mailto:unio.studenti@gmail.com">Scrivici</a></nav>
  <p class="small">© <span data-anno>2026</span> UNIO. Progetto indipendente: non è un’app ufficiale dell’Università di Pisa.</p>
 </div></footer>
-<script src="../sito.js?v=4"></script>
+<script src="../sito.js?v=8"></script>
 </body>
 </html>

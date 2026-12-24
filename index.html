@@ -2,28 +2,44 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<script>
+/* Si passa alla pagina in inglese con il QR della locandina in inglese o se il telefono è in un'altra lingua.
+   "?it" nell'indirizzo la tiene in italiano. I motori di ricerca restano qui: Google legge il sito con un browser in inglese. */
+(function(q,l,b){
+  if(/[?&]it\b/.test(q)||b)return;
+  var it=/^it/i.test(l[0])||/^en/i.test(l[0])&&/\bit\b/i.test(l.join());
+  if(/[?&]da=uni-omg\b/.test(q)||!it){stop();location.replace("en/"+q+location.hash)}
+})(location.search,navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"it"],/bot|crawl|spider|google-inspection/i.test(navigator.userAgent));
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>UNIO · L’app per chi studia a Pisa</title>
 <meta name="description" content="Mille portali. Una sola app. Orario, aule libere, mense, bus, esami, tasse, case e appunti per gli studenti dell’Università di Pisa. Gratis.">
 <meta name="theme-color" content="#2a5fdc">
 <link rel="canonical" href="https://unioapp.it/">
+<link rel="alternate" hreflang="it" href="https://unioapp.it/">
+<link rel="alternate" hreflang="en" href="https://unioapp.it/en/">
+<link rel="alternate" hreflang="x-default" href="https://unioapp.it/en/">
 <meta name="google-site-verification" content="qajiSDGSWR_YyyybEOuF_PuWqian8oiXUeIVwgzl3yU" />
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UNIO">
 <meta property="og:title" content="UNIO · L’app per chi studia a Pisa">
 <meta property="og:description" content="Mille portali. Una sola app. Orario, aule libere, mense, bus, esami, case e appunti. Gratis.">
 <meta property="og:image" content="https://unioapp.it/img/condividi.jpg">
-<meta property="og:image:width" content="1080">
-<meta property="og:image:height" content="1080">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="UNIO. Mille portali. Una sola app.">
 <meta property="og:url" content="https://unioapp.it/">
 <meta property="og:locale" content="it_IT">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<script>if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.className="js"</script>
-<link rel="stylesheet" href="sito.css?v=4">
-<link rel="stylesheet" href="home.css?v=4">
+<script>
+/* Si decide prima di disegnare: con le animazioni o ferma (js), da telefono o da computer (pm). Così niente si sposta mentre la pagina si apre. */
+window.stretto=window.matchMedia&&matchMedia("(max-width:900px) and (min-height:520px),(max-width:900px) and (orientation:portrait),(max-aspect-ratio:10/11)");
+if(stretto&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.className="js"+(stretto.matches?" pm":"");
+</script>
+<link rel="stylesheet" href="sito.css?v=8">
+<link rel="stylesheet" href="home.css?v=8">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"UNIO","alternateName":"UNIO Pisa","url":"https://unioapp.it/","inLanguage":"it"},{"@type":"Organization","name":"UNIO","url":"https://unioapp.it/","logo":"https://unioapp.it/img/icona-512.png","sameAs":["https://www.instagram.com/unio_students/","https://www.tiktok.com/@unio_students"]}]}</script>
 </head>
 <body class="home" data-pagina="home">
@@ -31,7 +47,7 @@
 
 <header class="nav"><div class="bar">
  <a class="brand" href="./"><img src="img/icona-96.png" alt="" width="30" height="30">UNIO</a>
- <nav aria-label="Menu"><a href="#funzioni">Funzioni</a><a href="#sicurezza">Sicurezza</a><a href="#domande">Domande</a><a class="pill" data-pill href="#scarica">Quando esce</a></nav>
+ <nav aria-label="Menu"><a href="#funzioni">Funzioni</a><a href="#sicurezza">Sicurezza</a><a href="#domande">Domande</a><a class="lingua" href="en/" hreflang="en" lang="en" aria-label="EN, English version">EN</a><a class="pill" data-pill href="#scarica">Quando esce</a></nav>
 </div></header>
 
 <main>
@@ -58,32 +74,32 @@
   <div class="rig">
    <div class="ph"><div class="scr"><i class="sb" aria-hidden="true"><em>14:05</em><span><svg viewBox="0 0 27 18"><rect y="12" width="5" height="6" rx="1.4"/><rect x="7.4" y="8" width="5" height="10" rx="1.4"/><rect x="14.8" y="4" width="5" height="14" rx="1.4"/><rect x="22.2" width="5" height="18" rx="1.4"/></svg><svg viewBox="0 0 27 19"><path d="M13.5 18.4l3.3-3.5a4.7 4.7 0 0 0-6.6 0z"/><g fill="none" stroke="#000" stroke-width="2.9" stroke-linecap="round"><path d="M7 11.7a9.3 9.3 0 0 1 13 0"/><path d="M2.5 7.3a15.6 15.6 0 0 1 22 0"/></g></svg><svg viewBox="0 0 44 20"><rect x="1" y="1" width="38" height="18" rx="5.5" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="1.6"/><rect x="3.6" y="3.6" width="32.8" height="12.8" rx="3.4"/><path d="M41.5 7v6c1.3-.5 2.2-1.6 2.2-3s-.9-2.5-2.2-3z" fill-opacity=".45"/></svg></span></i>
     <div class="vp">
-     <div class="ch"><img class="tl" src="img/oggi.webp" width="786" height="2488" alt="Home di UNIO: la prossima lezione, le funzioni di ogni giorno, libretto e spese" fetchpriority="high"><img class="hd" src="img/oggi-testata.webp" width="786" height="124" alt=""></div>
+     <div class="ch"><img class="tl" src="img/oggi.webp" width="786" height="2476" alt="Home di UNIO: la prossima lezione, le funzioni di ogni giorno, libretto e spese" fetchpriority="high"><img class="hd" src="img/oggi-testata.webp" width="786" height="124" alt=""></div>
      <div class="ch"><img class="tl" data-src="img/studia.webp" width="786" height="2500" alt=""><img class="hd" data-src="img/studia-testata.webp" width="786" height="124" alt=""></div>
      <div class="ch"><img class="tl" data-src="img/mangia.webp" width="786" height="2500" alt=""><img class="hd" data-src="img/mangia-testata.webp" width="786" height="124" alt=""></div>
-     <div class="ch"><img class="tl" data-src="img/muoviti.webp" width="786" height="1852" alt=""><img class="hd" data-src="img/muoviti-testata.webp" width="786" height="124" alt=""></div>
-     <div class="ch"><img class="tl" data-src="img/incontra.webp" width="786" height="2400" alt=""><img class="hd" data-src="img/incontra-testata.webp" width="786" height="124" alt=""></div>
+     <div class="ch"><img class="tl" data-src="img/muoviti.webp" width="786" height="1836" alt=""><img class="hd" data-src="img/muoviti-testata.webp" width="786" height="124" alt=""></div>
+     <div class="ch"><img class="tl" data-src="img/incontra.webp" width="786" height="2168" alt=""><img class="hd" data-src="img/incontra-testata.webp" width="786" height="124" alt=""></div>
      <i class="fas"></i><img class="nv" src="img/barra.webp" alt="" width="786" height="204">
     </div>
    </div></div>
   </div>
 
   <div class="pcs" aria-hidden="true">
-   <div class="pc" style="--n:21"><img src="img/pezzo-giorno.webp" alt="" width="600" height="462"></div>
-   <div class="pc t" style="--n:13"><img src="img/pezzo-libretto.webp" alt="" width="360" height="280"></div>
+   <div class="pc" style="--n:21"><img src="img/pezzo-giorno.webp" alt="" width="600" height="452"></div>
+   <div class="pc t" style="--n:13"><img src="img/pezzo-libretto.webp" alt="" width="360" height="273"></div>
    <div class="pc" style="--n:19"><img data-src="img/pezzo-mensa.webp" alt="" width="600" height="418"></div>
-   <div class="pc t" style="--n:13"><img src="img/pezzo-spese.webp" alt="" width="360" height="280"></div>
-   <div class="pc" style="--n:23"><img data-src="img/pezzo-solo.webp" alt="" width="600" height="140"></div>
-   <div class="pc" style="--n:21"><img data-src="img/pezzo-aula.webp" alt="" width="600" height="264"></div>
+   <div class="pc t" style="--n:13"><img src="img/pezzo-spese.webp" alt="" width="360" height="273"></div>
+   <div class="pc" style="--n:23"><img data-src="img/pezzo-solo.webp" alt="" width="600" height="126"></div>
+   <div class="pc" style="--n:21"><img data-src="img/pezzo-aula.webp" alt="" width="600" height="201"></div>
    <div class="pc" style="--n:22"><img src="img/pezzo-fermate.webp" alt="" width="600" height="170"></div>
   </div>
 
   <div class="caps">
-   <div class="cap c0"><div><h2 class="big">Oggi</h2><p>Apri l’app e sai già cosa fare: la prossima lezione, la mensa, il bus. Tasse ed esami te li ricordiamo noi.</p></div><img class="fb" src="img/oggi.webp" loading="lazy" alt="Home di UNIO: la prossima lezione, le funzioni di ogni giorno, libretto e spese" width="786" height="2488"></div>
+   <div class="cap c0"><div><h2 class="big">Oggi</h2><p>Apri l’app e sai già cosa fare: la prossima lezione, la mensa, il bus. Tasse ed esami te li ricordiamo noi.</p></div><img class="fb" src="img/oggi.webp" loading="lazy" alt="Home di UNIO: la prossima lezione, le funzioni di ogni giorno, libretto e spese" width="786" height="2476"></div>
    <div class="cap c1"><div><h2 class="big">Studia</h2><p>Aule libere adesso e fino a che ora, orario delle lezioni, appelli e libretto con la media.</p></div><img class="fb" src="img/studia.webp" loading="lazy" alt="Aule libere adesso al Polo A di Ingegneria" width="786" height="2500"></div>
    <div class="cap c2"><div><h2 class="big">Mangia</h2><p>Le mense DSU aperte ora, con il menu del giorno. Quando c’è un tuo piatto preferito ti avvisiamo.</p></div><img class="fb" src="img/mangia.webp" loading="lazy" alt="Le mense di Pisa con orari e menu di oggi" width="786" height="2500"></div>
-   <div class="cap c3"><div><h2 class="big">Muoviti</h2><p>La fermata di casa e quella dell’università, con i prossimi bus e treni. Se c’è sciopero lo sai prima.</p></div><img class="fb" src="img/muoviti.webp" loading="lazy" alt="Trasporti: i prossimi bus dalla fermata salvata" width="786" height="1852"></div>
-   <div class="cap c4"><div><h2 class="big">Incontra</h2><p>Case, coinquilini, mercatino, appunti, ripetizioni. Pubblica e scrive solo chi ha la mail @studenti.unipi.it.</p></div><img class="fb" src="img/incontra.webp" loading="lazy" alt="Mercatino: annunci tra studenti" width="786" height="2400"></div>
+   <div class="cap c3"><div><h2 class="big">Muoviti</h2><p>La fermata di casa e quella dell’università, con i prossimi bus e treni. Se c’è sciopero lo sai prima.</p></div><img class="fb" src="img/muoviti.webp" loading="lazy" alt="Trasporti: i prossimi bus dalla fermata salvata" width="786" height="1836"></div>
+   <div class="cap c4"><div><h2 class="big">Incontra</h2><p>Case, coinquilini, mercatino, appunti, ripetizioni. Pubblica e scrive solo chi ha la mail @studenti.unipi.it.</p></div><img class="fb" src="img/incontra.webp" loading="lazy" alt="Mercatino: annunci tra studenti" width="786" height="2168"></div>
   </div>
   </div>
  </div>
@@ -156,7 +172,7 @@
  <p class="small">© <span data-anno>2026</span> UNIO. Progetto indipendente: non è un’app ufficiale dell’Università di Pisa, del DSU Toscana o di altri enti. Le schermate mostrano dati di esempio. App Store è un marchio di Apple Inc., Google Play di Google LLC.</p>
 </div></footer>
 
-<script src="sito.js?v=4"></script>
-<script src="home.js?v=4"></script>
+<script src="sito.js?v=8"></script>
+<script src="home.js?v=8" onerror="document.documentElement.className=''"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 (function(){
   var URL_ = 'https://fpngzvadezjcqvnfzcfk.supabase.co';
   var KEY = 'sb_publishable_UBkF_bZAQs0IYet87k_3gA_QVH1brQ1';   // chiave pubblica, la stessa dell'app
-  var CARTELLE = ['annunci-foto', 'appunti'];                   // foto e PDF: tutti dentro la cartella con l'id dell'utente
+  var CARTELLE = ['annunci-foto', 'appunti', 'smarriti-foto'];  // foto e PDF: tutti dentro la cartella con l'id dell'utente
   var $ = function(id){ return document.getElementById(id); };
   var passi = ['stepMail', 'stepCode', 'stepConfirm', 'stepDone', 'stepKept'];
   var mail = '', token = '', uid = '';                          // restano solo in memoria: chiusa la pagina, spariscono
@@ -22,18 +22,42 @@
       }); });
   }
 
+  // Se su Supabase è acceso il controllo anti-robot, prima del codice serve un gettone: lo dà la pagina /verifica/, aperta sotto il tasto.
+  // Il riquadro di Cloudflare è largo almeno 300 px: sui telefoni stretti esce un po' dal bordo interno, senza tagliarsi.
+  function controllo(){
+    return new Promise(function(fatto){
+      var f = document.createElement('iframe'), scade = setTimeout(function(){ chiudi(''); }, 15000);
+      f.src = '../verifica/'; f.title = 'Controllo di sicurezza'; f.style.cssText = 'display:block;width:max(100%,300px);height:70px;margin:12px calc(50% - max(50%,150px)) 0;border:0;color-scheme:light';
+      function chiudi(gettone){ clearTimeout(scade); removeEventListener('message', ascolta); f.remove(); fatto(gettone); }
+      function ascolta(e){
+        if (e.source !== f.contentWindow || e.origin !== location.origin) return;
+        clearTimeout(scade);   // la pagina ha risposto: da qui si aspetta la persona, senza fretta
+        if (typeof e.data.unioVerifica === 'string') chiudi(e.data.unioVerifica);
+      }
+      addEventListener('message', ascolta);
+      f.onload = function(){ f.contentWindow.postMessage({ tema: matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light' }, location.origin); };
+      $('sendBtn').after(f);
+    });
+  }
+  // create_user:false -> da questa pagina non si crea mai un account nuovo
+  function chiediCodice(gettone){
+    return api('POST', '/auth/v1/otp', { email: mail, create_user: false, gotrue_meta_security: { captcha_token: gettone } });
+  }
+
   $('sendBtn').onclick = function(){
     mail = $('mail').value.trim().toLowerCase();
     if (!/^[a-z0-9._%+-]+@studenti\.unipi\.it$/.test(mail)) { $('mail').classList.add('bad'); say('mailErr', 'Usa la mail @studenti.unipi.it con cui sei entrato in UNIO.'); $('mail').focus(); return; }
     say('mailErr', '');
     var fine = lavora('sendBtn', 'Invio…');
-    // create_user:false -> da questa pagina non si crea mai un account nuovo
-    api('POST', '/auth/v1/otp', { email: mail, create_user: false }).then(function(){
+    chiediCodice().catch(function(e){
+      if (e.message !== 'captcha_failed') throw e;
+      return controllo().then(function(gettone){ if (!gettone) throw e; return chiediCodice(gettone); });
+    }).then(function(){
       fine(); $('codeTo').textContent = 'L’abbiamo mandato a ' + mail + '.'; $('code').value = ''; show('stepCode'); $('code').focus();
     }, function(e){
       fine();
       say('mailErr', /otp_disabled|user_not_found|signups not allowed/i.test(e.message + e.testo) ? 'Non troviamo un account UNIO con questa mail.'
-        : e.stato === 429 ? 'Hai chiesto troppi codici. Aspetta un minuto e riprova.' : 'Non riusciamo a mandare il codice. Riprova tra qualche minuto.');
+        : /after \d+ sec/i.test(e.testo) ? 'Hai appena chiesto un codice. Aspetta un minuto e riprova.' : 'Non riusciamo a mandare il codice. Riprova tra qualche minuto.');
     });
   };
   $('mail').addEventListener('input', function(){ $('mail').classList.remove('bad'); say('mailErr', ''); });
@@ -59,25 +83,19 @@
   $('cancelBtn').onclick = function(){ esci(); show('stepKept'); };
 
   // Prima i file (cancellato l'account non si potrebbero più togliere), poi l'account con tutto il resto.
+  // Un file che non si toglie non blocca niente: quelli rimasti senza annuncio li cancella il server da solo.
   function svuota(cartella){
     return api('POST', '/storage/v1/object/list/' + cartella, { prefix: uid, limit: 100, offset: 0 }).then(function(file){
       var nomi = (file || []).filter(function(f){ return f.id; }).map(function(f){ return uid + '/' + f.name; });
       if (!nomi.length) return;
       return api('DELETE', '/storage/v1/object/' + cartella, { prefixes: nomi }).then(function(tolti){
-        if (!tolti || !tolti.length) throw new Error('file');       // niente giri a vuoto
-        if (nomi.length === 100) return svuota(cartella);
+        if (tolti && tolti.length && nomi.length === 100) return svuota(cartella);
       });
-    });
-  }
-  function smarriti(){
-    return api('GET', '/rest/v1/smarriti?select=foto&owner_id=eq.' + uid).then(function(righe){
-      var nomi = [].concat.apply([], (righe || []).map(function(r){ return r.foto || []; })).filter(function(n){ return n.indexOf(uid + '/') === 0; });
-      if (nomi.length) return api('DELETE', '/storage/v1/object/smarriti-foto', { prefixes: nomi });
     }).catch(function(){});
   }
   $('deleteBtn').onclick = function(){
     var fine = lavora('deleteBtn', 'Elimino…'); say('delErr', ''); $('cancelBtn').disabled = true;
-    Promise.all(CARTELLE.map(svuota).concat(smarriti())).then(function(){ return api('POST', '/rest/v1/rpc/elimina_il_mio_account', {}); }).then(function(){
+    Promise.all(CARTELLE.map(svuota)).then(function(){ return api('POST', '/rest/v1/rpc/elimina_il_mio_account', {}); }).then(function(){
       token = ''; uid = ''; show('stepDone');
     }).catch(function(){
       fine(); $('cancelBtn').disabled = false; say('delErr', 'L’account non è stato eliminato. Riprova, o scrivici e lo facciamo noi.');

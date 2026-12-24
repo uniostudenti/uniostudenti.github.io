@@ -9,7 +9,8 @@ body.home{--bg:var(--cream);--text:#0b1230;--muted:#525c74;background:var(--crea
 .nav nav{margin-left:auto;display:flex;align-items:center;gap:22px}
 .nav nav a{color:var(--text);text-decoration:none;font-weight:600;font-size:15px;display:inline-flex;align-items:center;min-height:44px}
 .nav nav .pill{background:var(--accent);color:#fff;padding:0 18px;border-radius:999px;font-weight:700}
-@media (max-width:760px){.nav nav a:not(.pill){display:none}}
+.nav nav .lingua{min-width:44px;margin:0 -12px;justify-content:center;font-weight:700}
+@media (max-width:760px){.nav nav{gap:0}.nav nav a:not(.pill):not(.lingua){display:none}.nav nav .lingua{margin:0}}
 
 h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
 .big{font-size:clamp(38px,6vw,80px);line-height:.98;letter-spacing:-.045em;font-weight:900;margin:0}
@@ -58,6 +59,9 @@ h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
 .js .intro{position:absolute;left:max(22px,6vw,calc(50vw - 538px));top:calc(50% + 24px);width:min(44vw,620px);transform:translateY(-50%);z-index:5}
 /* misure già grandi come nel primo piano: ingrandendo le foto con scale() verrebbero sfocate */
 .js .rig{--w:min(calc(84vh*.4613),84vw);--w:min(calc(84svh*.4613),84vw);position:absolute;left:50%;top:50%;margin:calc(var(--w)/-.9226) 0 0 calc(var(--w)/-2);z-index:3;will-change:transform}
+/* telefono e riquadri entrano insieme, già al loro posto e con le immagini pronte (home.js mette "via") */
+.js .rig,.js .pcs{opacity:0;translate:0 24px}
+.js.via .rig,.js.via .pcs{opacity:1;translate:none;transition:opacity .45s ease,translate .6s cubic-bezier(.2,.7,.2,1)}
 .js .ch{will-change:transform}
 .js .tl{will-change:transform}
 .pcs{position:absolute;inset:0;pointer-events:none;z-index:4}

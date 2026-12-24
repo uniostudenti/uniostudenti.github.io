@@ -20,6 +20,11 @@ window.SITO = {
   var LINK = { ios: C.APP_STORE, android: C.GOOGLE_PLAY };
   var uscita = ok(LINK.ios) || ok(LINK.android);
   var mio = ios ? 'ios' : android ? 'android' : '';
+  var di = function(it, en){ return document.documentElement.lang === 'en' ? en : it; };
+
+  // Privacy e termini sono solo in italiano: da lì si torna alla prima pagina da cui si è arrivati, nella sua lingua.
+  var prima = document.referrer;
+  if (prima.indexOf(location.origin + '/') === 0 && !/\/(privacy|termini|elimina-account|scarica)\//.test(prima)) tutti('[data-casa]', function(a){ a.href = prima; });
 
   tutti('[data-social="instagram"]', function(a){ a.href = C.INSTAGRAM; });
   tutti('[data-social="tiktok"]', function(a){ a.href = C.TIKTOK; });
@@ -34,16 +39,16 @@ window.SITO = {
       [].forEach.call(box.querySelectorAll('[data-store]'), function(a){
         var u = LINK[a.dataset.store];
         if (ok(u)) { a.href = u; a.rel = 'noopener'; }
-        else { a.classList.add('presto'); a.querySelector('small').textContent = 'Presto su'; }
+        else { a.classList.add('presto'); a.querySelector('small').textContent = di('Presto su', 'Coming soon to'); }
         if (mio && a.dataset.store !== mio) a.hidden = true;
       });
     });
     tutti('[data-segui]', function(a){ a.hidden = !manca; });
     tutti('[data-stores]', function(b){ if (manca) b.hidden = true; });
-    tutti('[data-nota]', function(p){ p.textContent = manca ? 'Presto su ' + (ios ? 'App Store.' : 'Google Play.') : 'Gratis, per iPhone e Android.'; if (!manca && !(ok(LINK.ios) && ok(LINK.android))) p.textContent = 'Gratis.'; });
+    tutti('[data-nota]', function(p){ p.textContent = manca ? di('Presto su ', 'Coming soon to ') + (ios ? 'App Store.' : 'Google Play.') : ok(LINK.ios) && ok(LINK.android) ? di('Gratis, per iPhone e Android.', 'Free, for iPhone and Android.') : di('Gratis.', 'Free.'); });
     if (!manca) {
-      tutti('[data-pill]', function(a){ a.textContent = 'Scarica'; if (mio) a.href = LINK[mio]; });
-      tutti('[data-titolo]', function(h){ h.textContent = 'Scarica UNIO.'; });
+      tutti('[data-pill]', function(a){ a.textContent = di('Scarica', 'Download'); if (mio) a.href = LINK[mio]; });
+      tutti('[data-titolo]', function(h){ h.textContent = di('Scarica UNIO.', 'Get UNIO.'); });
       tutti('[data-prima]', function(d){ d.remove(); });
     }
   }
